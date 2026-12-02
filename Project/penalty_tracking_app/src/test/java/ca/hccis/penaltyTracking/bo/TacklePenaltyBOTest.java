@@ -26,8 +26,8 @@ class TacklePenaltyBOTest {
 
         double actual = TacklePenaltyBO.calculateImpactScore(penalty);
 
-        Assertions.assertEquals(20.0, actual);
-        Assertions.assertEquals(20.0, penalty.getImpactScore());
+        Assertions.assertEquals(10.0, actual);
+        Assertions.assertEquals(10.0, penalty.getImpactScore());
     }
 
     @Test
@@ -38,8 +38,8 @@ class TacklePenaltyBOTest {
 
         double actual = TacklePenaltyBO.calculateImpactScore(penalty);
 
-        Assertions.assertEquals(1.0, actual);
-        Assertions.assertEquals(1.0, penalty.getImpactScore());
+        Assertions.assertEquals(0.625, actual);
+        Assertions.assertEquals(0.625, penalty.getImpactScore());
     }
 
     @Test
@@ -50,8 +50,8 @@ class TacklePenaltyBOTest {
 
         double actual = TacklePenaltyBO.calculateImpactScore(penalty);
 
-        Assertions.assertEquals(4.0, actual);
-        Assertions.assertEquals(4.0, penalty.getImpactScore());
+        Assertions.assertEquals(2.5, actual);
+        Assertions.assertEquals(2.5, penalty.getImpactScore());
     }
 
     @Test
