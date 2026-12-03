@@ -36,8 +36,13 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/api/auth/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/graphql", "/graphiql", "/graphiql/**").permitAll()
-                        .requestMatchers("/", "/index", "/css/**", "/js/**").permitAll()
-                        .anyRequest().authenticated()
+                        .requestMatchers("/", "/index", "/error", "/favicon.ico").permitAll()
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
+                        .requestMatchers("/tacklepenalty", "/tacklepenalty/**").permitAll()
+                        .requestMatchers("/penalty", "/penalty/**").permitAll()
+                        .requestMatchers("/reports/**", "/report/**", "/impact/**").permitAll()
+                        .requestMatchers("/api/**").authenticated()
+                        .anyRequest().permitAll()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.decoder(jwtDecoder())));
         return http.build();
