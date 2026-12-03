@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/head :: headerFragment">
+    <title id="pageTitle">Game Day Weather</title>
+</head>
+<body>
+<nav th:replace="fragments/navHeader :: navbar"></nav>
+
+<div class="container has-text-centered">
+    <h2 class="title is-2">Game Day Weather</h2>
+    <h3 class="centered2" style="margin-bottom: 20px !important;">Select a game city and a game date to check the weather for that game day.</h3>
+
+    <form th:action="@{/weather/submit}" th:object="${weatherSearch}" method="post" style="max-width: 520px; margin: 0 auto 24px auto; text-align: left;">
+        <div class="field">
+            <label class="label">Game City</label>
+            <div class="control" style="display: flex; justify-content: center;">
+                <div class="select">
+                    <select th:field="*{city}" required style="width: 180px;">
+                        <option value="Charlottetown">Charlottetown</option>
+                        <option value="Summerside">Summerside</option>
+                        <option value="Stratford">Stratford</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="field">
+            <label class="label">Game Date</label>
+            <div class="control" style="display: flex; justify-content: center;">
+                <input class="input" type="date" th:field="*{gameDate}" required style="max-width: 160px;">
+            </div>
+        </div>
+        <div class="field">
+            <div class="control" style="display: flex; justify-content: center;">
+                <button class="button is-primary" type="submit">Check Weather</button>
+            </div>
+        </div>
+    </form>
+
+    <div th:if="${weatherResult != null}">
+        <div th:if="${weatherResult.errorMessage != null}">
+            <p class="error" th:text="${weatherResult.errorMessage}">Error message</p>
+        </div>
+        <div th:if="${weatherResult.errorMessage == null}">
+            <h3 class="centered2" style="margin-bottom: 12px !important;">
+                <span th:text="${weatherResult.cityName}">City</span>,
+                <span th:text="${weatherResult.country}">Country</span>
+                - <span th:text="${weatherResult.gameDate}">Date</span>
+            </h3>
+            <p class="centered2" th:if="${weatherResult.pastGame}">Past game - showing recorded weather.</p>
+            <p class="centered2" th:if="${!weatherResult.pastGame}">Upcoming game - showing forecast.</p>
+
+            <div th:if="${weatherResult.currentTemp != null}">
+                <h3 class="centered2" style="margin-top: 24px !important;">Current Weather</h3>
+                <table class="wbb centered about-table">
+                    <tr class="centered2">
+                        <td><strong>Temperature</strong></td>
+                        <td><span th:text="${weatherResult.currentTemp}">0</span> C</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Precipitation</strong></td>
+                        <td><span th:text="${weatherResult.currentPrecipitation}">0</span> mm</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Wind Speed</strong></td>
+                        <td><span th:text="${weatherResult.currentWindSpeed}">0</span> km/h</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3 class="centered2" style="margin-top: 24px !important;">Daily Summary</h3>
+            <table class="wbb centered about-table">
+                <tr class="centered2">
+                    <td><strong>Condition</strong></td>
+                    <td th:text="${weatherResult.weatherDescription}">Condition</td>
+                </tr>
+                <tr>
+                    <td><strong>High Temperature</strong></td>
+                    <td><span th:text="${weatherResult.tempMax}">0</span> C</td>
+                </tr>
+                <tr>
+                    <td><strong>Low Temperature</strong></td>
+                    <td><span th:text="${weatherResult.tempMin}">0</span> C</td>
+                </tr>
+                <tr>
+                    <td><strong>Precipitation</strong></td>
+                    <td><span th:text="${weatherResult.precipitationSum}">0</span> mm</td>
+                </tr>
+                <tr th:if="${weatherResult.precipitationProbability != null}">
+                    <td><strong>Precipitation Probability</strong></td>
+                    <td><span th:text="${weatherResult.precipitationProbability}">0</span> %</td>
+                </tr>
+                <tr>
+                    <td><strong>Max Wind Speed</strong></td>
+                    <td><span th:text="${weatherResult.windSpeedMax}">0</span> km/h</td>
+                </tr>
+                <tr>
+                    <td><strong>Latitude</strong></td>
+                    <td th:text="${weatherResult.latitude}">0</td>
+                </tr>
+                <tr>
+                    <td><strong>Longitude</strong></td>
+                    <td th:text="${weatherResult.longitude}">0</td>
+                </tr>
+            </table>
+
+            <h3 class="centered2" style="margin-top: 24px !important;">Hourly Weather</h3>
+            <div style="overflow-x: auto;">
+                <table class="wbb centered about-table">
+                    <tr class="centered2">
+                        <th>Time</th>
+                        <th>Temperature (C)</th>
+                        <th>Precipitation (mm)</th>
+                        <th>Wind Speed (km/h)</th>
+                    </tr>
+                    <tr th:each="hour : ${weatherResult.hourlyList}">
+                        <td th:text="${hour.time}">Time</td>
+                        <td th:text="${hour.temperature}">0</td>
+                        <td th:text="${hour.precipitation}">0</td>
+                        <td th:text="${hour.windSpeed}">0</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+<footer th:replace="fragments/footer :: footer"></footer>
+</html>
