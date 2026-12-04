@@ -3,6 +3,7 @@ package ca.hccis.penaltyTracking.repositories;
 import ca.hccis.penaltyTracking.jpa.entity.TacklePenalty;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -30,6 +31,9 @@ public interface TacklePenaltyRepository extends JpaRepository<TacklePenalty, In
     @Query("SELECT DISTINCT t.referee FROM TacklePenalty t WHERE t.referee IS NOT NULL AND t.referee != '' ORDER BY t.referee ASC")
     List<String> findDistinctReferees();
 
+    @Query("SELECT DISTINCT t.penalizedTeam FROM TacklePenalty t WHERE t.penalizedTeam IS NOT NULL AND t.penalizedTeam != '' ORDER BY t.penalizedTeam ASC")
+    List<String> findDistinctPenalizedTeams();
+
     /**
      * Find all penalties with date greater than or equal to the specified date.
      *
@@ -40,4 +44,28 @@ public interface TacklePenaltyRepository extends JpaRepository<TacklePenalty, In
      */
     List<TacklePenalty> findByDateGreaterThanEqual(String startDate);
 
+    /**
+     * Combined filter for the list page Search / Filter.
+     * Each parameter is optional. Blank means ignore that filter.
+     * Team matches homeTeam OR awayTeam.
+     * Other filters use exact match because they come from dropdowns.
+     *
+     * @param penaltyType Penalty type selected, blank means ignore
+     * @param team Team selected, blank means ignore
+     * @param referee Referee selected, blank means ignore
+     * @param penalizedTeam Penalized team selected, blank means ignore
+     * @return List of penalties matching all selected filters, ordered by id
+     * @author Huang Shihheng
+     * @since 20261204
+     */
+    @Query("SELECT t FROM TacklePenalty t " +
+            "WHERE (:penaltyType IS NULL OR :penaltyType = '' OR t.penalty = :penaltyType) " +
+            "AND (:team IS NULL OR :team = '' OR t.homeTeam = :team OR t.awayTeam = :team) " +
+            "AND (:referee IS NULL OR :referee = '' OR t.referee = :referee) " +
+            "AND (:penalizedTeam IS NULL OR :penalizedTeam = '' OR t.penalizedTeam = :penalizedTeam) " +
+            "ORDER BY t.id ASC")
+    List<TacklePenalty> findByFilter(@Param("penaltyType") String penaltyType,
+                                     @Param("team") String team,
+                                     @Param("referee") String referee,
+                                     @Param("penalizedTeam") String penalizedTeam);
 }
