@@ -467,7 +467,7 @@ table.dataTable thead th.sorting_desc:hover::after:hover {
 }
 
 /* =========================================================
-   5. 分頁按鈕樣式
+   5. Pagination button styles
    ========================================================= */
 .dataTables_wrapper .dataTables_paginate,
 .dataTables_wrapper .dataTables_info,
@@ -534,7 +534,7 @@ table.dataTable thead th.sorting_desc:hover::after:hover {
 }
 
 /* =========================================================
-   6. 讓水平滾動條緊貼表格下緣，分頁與按鈕維持原位
+   6. Keep horizontal scrollbar close to table bottom, keep pagination and buttons in place
    ========================================================= */
 .dataTables_wrapper {
     position: relative;
@@ -584,7 +584,7 @@ table.dataTable thead th.sorting_desc:hover::after:hover {
 }
 
 /* =========================================================
-   7. 修正水平滾動條緊貼表格下緣
+   7. Fix horizontal scrollbar close to table bottom
    ========================================================= */
 #theData {
     margin-bottom: 0 !important;
@@ -662,14 +662,12 @@ Chart box for Referee/Team Report - dark theme compatible
     background: #141414 !important;
 }
 
-
-
 .table-responsive table {
     min-width: 1250px !important;
     width: max-content !important;
 }
 
-/* 下拉選單 hover：底色維持白色不動，字變藍色 - 一定要放最下面 */
+/* Dropdown hover: keep white background, blue text - must stay at the bottom */
 .navbar-dropdown a.navbar-item:hover,
 .navbar-dropdown a.navbar-item:focus,
 .navbar-dropdown a.navbar-item:visited:hover,
@@ -690,4 +688,67 @@ table.wbb.centered {
 table.wbb.centered th,
 table.wbb.centered td {
     padding-left: 16px !important;
+}
+
+/* Fix dropdown four corners - must stay at the bottom */
+.navbar-dropdown {
+    background-color: #0a192f !important;
+    border: none !important;
+    border-top: none !important;
+    border-radius: 8px !important;
+    overflow: hidden !important;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5) !important;
+    padding: 0 !important;
+}
+
+.navbar-dropdown .navbar-item {
+    background-color: #0a192f !important;
+    border-radius: 0 !important;
+}
+
+/* Fix Reports page four corners - must stay at the bottom */
+table.wbb,
+table.wbb.centered {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    overflow: hidden !important;
+    border-radius: 12px !important;
+    border: 1px solid #3d3d3d !important;
+}
+
+table.wbb tr:first-child td:first-child {
+    border-top-left-radius: 12px !important;
+}
+table.wbb tr:first-child td:last-child {
+    border-top-right-radius: 12px !important;
+}
+table.wbb tr:last-child td:first-child {
+    border-bottom-left-radius: 12px !important;
+}
+table.wbb tr:last-child td:last-child {
+    border-bottom-right-radius: 12px !important;
+}
+
+/* Fix About table fill, keep alternating rows - must stay at the bottom */
+table.wbb.centered.about-table {
+    padding: 0 !important;
+}
+
+html body table.wbb.centered.about-table th {
+    background-color: #1f1f1f !important;
+}
+
+html body table.wbb.centered.about-table tbody tr:nth-child(odd),
+html body table.wbb.centered.about-table tr:nth-child(odd) {
+    background-color: #181818 !important;
+}
+
+html body table.wbb.centered.about-table tbody tr:nth-child(even),
+html body table.wbb.centered.about-table tr:nth-child(even) {
+    background-color: #222222 !important;
+}
+
+html body table.wbb.centered.about-table td {
+    background-color: transparent !important;
+    padding: 8px 16px !important;
 }
