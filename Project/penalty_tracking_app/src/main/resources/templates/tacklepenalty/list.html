@@ -12,7 +12,7 @@
     <h2 class="mb-3 text-center success" th:if="${not #strings.isEmpty(messageSuccess)}" th:text="${messageSuccess}" >Message success from controller</h2>
 
     <!-- Search / Filter: 4 rows, one Search and one Clear -->
-    <div style="background:#1e1e1e; border:1px solid #3d3d3d; border-radius:12px; padding:16px 20px; margin-bottom:20px;">
+    <div style="background:#1e1e1e; border:1px solid #3d3d3d; border-radius:12px; padding:20px; margin:0 auto 20px auto; width:fit-content; max-width:100%; box-sizing:border-box;">
         <h4 style="margin:0 0 12px 0;">Search / Filter</h4>
         <form th:action="@{/tacklepenalty/search}" method="post" style="margin:0;">
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">

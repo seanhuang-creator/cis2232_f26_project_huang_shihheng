@@ -14,6 +14,10 @@
             background-color: #121212 !important;
             color: #ffffff !important;
         }
+        /* Override styles.css .wbb padding: 0 8px !important */
+        form.wbb {
+            padding: 0.5cm 8px 0 0.5cm !important;
+        }
     </style>
 </head>
 <body>
@@ -22,7 +26,7 @@
     <h2 class="title is-2" th:if="${tacklePenalty.id != null}" th:text="#{label.edit.order}">label Edit</h2>
     <h2 class="title is-2" th:if="${tacklePenalty.id == null}" th:text="#{label.add.order}">label Add</h2>
 
-    <form th:action="@{/tacklepenalty/submit}" th:object="${tacklePenalty}" method="post" class="wbb" style="display:inline-block;text-align:left!important">
+    <form th:action="@{/tacklepenalty/submit}" th:object="${tacklePenalty}" method="post" class="wbb" style="display:inline-block;text-align:left!important; padding:0.5cm 8px 0 0.5cm !important;">
 
         <!-- Hidden ID field -->
         <input type="hidden" name="id" th:value="${tacklePenalty.id}" />
@@ -34,15 +38,15 @@
         <!-- Hidden field to store actual referee value for form submission -->
         <input type="hidden" id="refereeValue" name="referee" th:value="${tacklePenalty.referee}" />
 
-        <p>
-            <label>Game Date:</label>
-            <input type="date" name="date" th:value="${tacklePenalty.date}" placeholder="YYYY-MM-DD" />
-        </p>
-        <p class="cd" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></p>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <label style="width:150px; margin:0;">Game Date:</label>
+            <input type="date" name="date" th:value="${tacklePenalty.date}" placeholder="YYYY-MM-DD" style="width:280px;" />
+        </div>
+        <p class="cd" style="margin:0 0 10px 0; padding-left:158px;" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></p>
 
-        <p>
-            <label>Home Team:</label>
-            <select id="homeTeamSelect" onchange="handleTeamSelect('home')">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <label style="width:150px; margin:0;">Home Team:</label>
+            <select id="homeTeamSelect" onchange="handleTeamSelect('home')" style="width:280px;">
                 <option value="" disabled selected hidden>-- Select Team --</option>
                 <option value="__MANUAL__">(Add new team manually)</option>
                 <option th:each="team : ${teamNames}"
@@ -51,13 +55,13 @@
                         th:if="${team != null and team != ''}"
                         th:selected="${team == tacklePenalty.homeTeam}"></option>
             </select>
-            <input type="text" id="homeTeamManual" style="display:none; margin-top: 8px;" placeholder="Enter team name manually" />
-        </p>
-        <p class="cd" th:if="${#fields.hasErrors('homeTeam')}" th:errors="*{homeTeam}"></p>
+            <input type="text" id="homeTeamManual" style="display:none; width:280px;" placeholder="Enter team name manually" />
+        </div>
+        <p class="cd" style="margin:0 0 10px 0; padding-left:158px;" th:if="${#fields.hasErrors('homeTeam')}" th:errors="*{homeTeam}"></p>
 
-        <p>
-            <label>Away Team:</label>
-            <select id="awayTeamSelect" onchange="handleTeamSelect('away')">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <label style="width:150px; margin:0;">Away Team:</label>
+            <select id="awayTeamSelect" onchange="handleTeamSelect('away')" style="width:280px;">
                 <option value="" disabled selected hidden>-- Select Team --</option>
                 <option value="__MANUAL__">(Add new team manually)</option>
                 <option th:each="team : ${teamNames}"
@@ -66,14 +70,14 @@
                         th:if="${team != null and team != ''}"
                         th:selected="${team == tacklePenalty.awayTeam}"></option>
             </select>
-            <input type="text" id="awayTeamManual" style="display:none; margin-top: 8px;" placeholder="Enter team name manually" />
-        </p>
-        <p class="cd" th:if="${#fields.hasErrors('awayTeam')}" th:errors="*{awayTeam}"></p>
-        <p class="cd" th:if="${#fields.hasErrors('homeAwayDifferent')}" th:errors="*{homeAwayDifferent}"></p>
+            <input type="text" id="awayTeamManual" style="display:none; width:280px;" placeholder="Enter team name manually" />
+        </div>
+        <p class="cd" style="margin:0 0 10px 0; padding-left:158px;" th:if="${#fields.hasErrors('awayTeam')}" th:errors="*{awayTeam}"></p>
+        <p class="cd" style="margin:0 0 10px 0; padding-left:158px;" th:if="${#fields.hasErrors('homeAwayDifferent')}" th:errors="*{homeAwayDifferent}"></p>
 
-        <p>
-            <label>Penalty Type:</label>
-            <select name="penalty" id="penaltyTypeSelect" onchange="calculateImpactScore()">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <label style="width:150px; margin:0;">Penalty Type:</label>
+            <select name="penalty" id="penaltyTypeSelect" onchange="calculateImpactScore()" style="width:280px;">
                 <option value="" disabled selected hidden>-- Select --</option>
                 <optgroup label="0.5 score" style="background-color: #0D3311; color: #ffffff;">
                     <option value="Mouth Guard Warning" th:selected="${tacklePenalty.penalty == 'Mouth Guard Warning'}" style="background-color: #121212; color: #ffffff;">Mouth Guard Warning</option>
@@ -106,53 +110,53 @@
                     <option value="Default Severity" th:selected="${tacklePenalty.penalty == 'Default Severity'}" style="background-color: #121212; color: #ffffff;">Default Severity</option>
                 </optgroup>
             </select>
-        </p>
-        <p class="cd" th:if="${#fields.hasErrors('penalty')}" th:errors="*{penalty}"></p>
+        </div>
+        <p class="cd" style="margin:0 0 10px 0; padding-left:158px;" th:if="${#fields.hasErrors('penalty')}" th:errors="*{penalty}"></p>
 
         <!-- Quarter changed to dropdown -->
-        <p>
-            <label>Quarter:</label>
-            <select name="quarter" id="quarterSelect" onchange="calculateImpactScore()">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <label style="width:150px; margin:0;">Quarter:</label>
+            <select name="quarter" id="quarterSelect" onchange="calculateImpactScore()" style="width:280px;">
                 <option value="" disabled selected hidden>-- Select Quarter --</option>
                 <option value="1" th:selected="${tacklePenalty.quarter == 1}">1</option>
                 <option value="2" th:selected="${tacklePenalty.quarter == 2}">2</option>
                 <option value="3" th:selected="${tacklePenalty.quarter == 3}">3</option>
                 <option value="4" th:selected="${tacklePenalty.quarter == 4}">4</option>
             </select>
-        </p>
-        <p class="cd" th:if="${#fields.hasErrors('quarter')}" th:errors="*{quarter}"></p>
+        </div>
+        <p class="cd" style="margin:0 0 10px 0; padding-left:158px;" th:if="${#fields.hasErrors('quarter')}" th:errors="*{quarter}"></p>
 
         <!-- Penalized Team Dynamic Dropdown -->
-        <p>
-            <label>Penalized Team:</label>
-            <select id="penalizedTeamSelect">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <label style="width:150px; margin:0;">Penalized Team:</label>
+            <select id="penalizedTeamSelect" style="width:280px;">
                 <option value="" disabled selected hidden>-- Select Team --</option>
             </select>
-        </p>
-        <p class="cd" th:if="${#fields.hasErrors('penalizedTeam')}" th:errors="*{penalizedTeam}"></p>
+        </div>
+        <p class="cd" style="margin:0 0 10px 0; padding-left:158px;" th:if="${#fields.hasErrors('penalizedTeam')}" th:errors="*{penalizedTeam}"></p>
 
-        <p>
-            <label>Offending Player #:</label>
-            <input type="number" min="0" name="offendingPlayer" th:value="${tacklePenalty.offendingPlayer}" />
-        </p>
-        <p class="cd" th:if="${#fields.hasErrors('offendingPlayer')}" th:errors="*{offendingPlayer}"></p>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <label style="width:150px; margin:0;">Offending Player #:</label>
+            <input type="number" min="0" name="offendingPlayer" th:value="${tacklePenalty.offendingPlayer}" style="width:280px;" />
+        </div>
+        <p class="cd" style="margin:0 0 10px 0; padding-left:158px;" th:if="${#fields.hasErrors('offendingPlayer')}" th:errors="*{offendingPlayer}"></p>
 
-        <p>
-            <label>Age Division:</label>
-            <select name="ageDivision">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <label style="width:150px; margin:0;">Age Division:</label>
+            <select name="ageDivision" style="width:280px;">
                 <option value="" disabled selected hidden>-- Select --</option>
                 <option th:each="codeValue : ${session.ageDivisions}"
                         th:value="${codeValue.englishDescription}"
                         th:text="${codeValue.englishDescription}"
                         th:selected="${codeValue.englishDescription == tacklePenalty.ageDivision}"></option>
             </select>
-        </p>
-        <p class="cd" th:if="${#fields.hasErrors('ageDivision')}" th:errors="*{ageDivision}"></p>
+        </div>
+        <p class="cd" style="margin:0 0 10px 0; padding-left:158px;" th:if="${#fields.hasErrors('ageDivision')}" th:errors="*{ageDivision}"></p>
 
         <!-- Dynamic Referee Dropdown -->
-        <p>
-            <label>Referee:</label>
-            <select id="refereeSelect" onchange="handleRefereeSelect()">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <label style="width:150px; margin:0;">Referee:</label>
+            <select id="refereeSelect" onchange="handleRefereeSelect()" style="width:280px;">
                 <option value="" disabled selected hidden>-- Select --</option>
                 <option value="__MANUAL__">(Add Manually)</option>
                 <option th:each="ref : ${referees}"
@@ -161,15 +165,15 @@
                         th:if="${ref != null and ref != ''}"
                         th:selected="${ref == tacklePenalty.referee}"></option>
             </select>
-            <input type="text" id="refereeManual" style="display:none; margin-top: 8px;" placeholder="Enter referee name manually" />
-        </p>
-        <p class="cd" th:if="${#fields.hasErrors('referee')}" th:errors="*{referee}"></p>
+            <input type="text" id="refereeManual" style="display:none; width:280px;" placeholder="Enter referee name manually" />
+        </div>
+        <p class="cd" style="margin:0 0 10px 0; padding-left:158px;" th:if="${#fields.hasErrors('referee')}" th:errors="*{referee}"></p>
 
-        <p>
-            <label>Impact Score (calculated):</label>
-            <input type="number" step="any" id="impactScoreInput" name="impactScore" th:value="${tacklePenalty.impactScore}" readonly="readonly" />
-        </p>
-        <p class="cd" th:if="${#fields.hasErrors('impactScore')}" th:errors="*{impactScore}"></p>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <label style="width:150px; margin:0; white-space:normal; line-height:1.2;">Impact Score (calculated):</label>
+            <input type="number" step="any" id="impactScoreInput" name="impactScore" th:value="${tacklePenalty.impactScore}" readonly="readonly" style="width:280px;" />
+        </div>
+        <p class="cd" style="margin:0 0 10px 0; padding-left:158px;" th:if="${#fields.hasErrors('impactScore')}" th:errors="*{impactScore}"></p>
 
         <!-- Submit & Cancel buttons -->
         <div style="display: flex; gap: 12px; justify-content: center; margin-top: 24px !important;">
