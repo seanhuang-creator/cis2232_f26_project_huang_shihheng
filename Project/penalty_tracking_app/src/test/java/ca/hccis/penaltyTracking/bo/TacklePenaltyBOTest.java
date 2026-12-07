@@ -90,4 +90,16 @@ class TacklePenaltyBOTest {
         Assertions.assertEquals(0.0, penalty.getImpactScore());
     }
 
+    @Test
+    void calculateImpactScore_holdingFourthQuarter() {
+        TacklePenalty penalty = new TacklePenalty();
+        penalty.setPenalty("Holding");
+        penalty.setQuarter(4);
+
+        double actual = TacklePenaltyBO.calculateImpactScore(penalty);
+
+        Assertions.assertEquals(4.0, actual);
+        Assertions.assertEquals(4.0, penalty.getImpactScore());
+    }
+
 }
