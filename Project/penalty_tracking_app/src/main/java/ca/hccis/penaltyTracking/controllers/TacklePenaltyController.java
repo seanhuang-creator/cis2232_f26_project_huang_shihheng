@@ -10,7 +10,6 @@ import ca.hccis.penaltyTracking.repositories.TacklePenaltyRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -37,43 +36,33 @@ import java.util.Optional;
 @RequestMapping("/tacklepenalty")
 public class TacklePenaltyController {
 
-    private final TacklePenaltyRepository _tpr;
-    private final CodeValueRepository _cvr;
+    private static final Logger LOGGER = LoggerFactory.getLogger(TacklePenaltyController.class);
+    private static final int CODE_TYPE_ID_PENALTY_TYPES = 2;
+    private static final int CODE_TYPE_ID_AGE_DIVISIONS = 3;
+
+    private final TacklePenaltyRepository tacklePenaltyRepository;
+    private final CodeValueRepository codeValueRepository;
 
     @Autowired
-    public TacklePenaltyController(TacklePenaltyRepository tpr, CodeValueRepository cvr) {
-        _tpr = tpr;
-        _cvr = cvr;
+    public TacklePenaltyController(TacklePenaltyRepository tacklePenaltyRepository, CodeValueRepository codeValueRepository) {
+        this.tacklePenaltyRepository = tacklePenaltyRepository;
+        this.codeValueRepository = codeValueRepository;
     }
 
-    @Autowired
-    private MessageSource messageSource;
-    private static final Logger logger = LoggerFactory.getLogger(TacklePenaltyController.class);
-
+    /**
+     * Home page, show the list of penalties.
+     *
+     * @param model Model to add penalties and filter values to
+     * @param session HttpSession to store the dropdown data
+     * @return view for list
+     * @author Huang Shihheng
+     * @since 20260925
+     */
     @RequestMapping("")
     public String home(Model model, HttpSession session) {
+        populateSessionDropdowns(session);
 
-        //Example for dynamic list using CodeValue
-        //Work with the CodeValueRepository
-        Iterable<CodeValue> codeValues = _cvr.findAll();
-        ArrayList<CodeValue> penaltyTypes = new ArrayList<>();
-        ArrayList<CodeValue> ageDivisions = new ArrayList<>();
-        for (CodeValue codeValue : codeValues) {
-            final int CODE_TYPE_ID_PENALTY_TYPES = 2;
-            final int CODE_TYPE_ID_AGE_DIVISIONS = 3;
-            if (codeValue.getId().getCodeTypeId() == CODE_TYPE_ID_PENALTY_TYPES) {
-                penaltyTypes.add(codeValue);
-            }
-            if (codeValue.getId().getCodeTypeId() == CODE_TYPE_ID_AGE_DIVISIONS) {
-                ageDivisions.add(codeValue);
-            }
-        }
-        penaltyTypes.sort((a, b) -> a.getId().getCodeValueSequence().compareTo(b.getId().getCodeValueSequence()));
-        ageDivisions.sort((a, b) -> a.getId().getCodeValueSequence().compareTo(b.getId().getCodeValueSequence()));
-        session.setAttribute("penaltyTypes", penaltyTypes);
-        session.setAttribute("ageDivisions", ageDivisions);
-
-        Iterable<TacklePenalty> penalties = _tpr.findAll();
+        Iterable<TacklePenalty> penalties = tacklePenaltyRepository.findAll();
         model.addAttribute("penalties", penalties);
         model.addAttribute("penalty", new TacklePenalty());
         populateFilterDropdowns(model, session);
@@ -85,9 +74,11 @@ public class TacklePenaltyController {
     }
 
     /**
-     * Page to delete an entity
+     * Page to delete an entity.
      *
+     * @param model Model to add penalties and messages to
      * @param id ID
+     * @param session HttpSession to ensure dropdown data exists
      * @return redirect to the list page
      * @author Huang Shihheng
      * @since 20260925
@@ -95,13 +86,12 @@ public class TacklePenaltyController {
     @RequestMapping("/delete/{id}")
     public String delete(Model model, @PathVariable int id, HttpSession session) {
         try {
-            _tpr.deleteById(id);
+            tacklePenaltyRepository.deleteById(id);
             model.addAttribute("messageSuccess", "Penalty deleted");
         } catch (Exception e) {
-            //todo what if delete was not successful?
             model.addAttribute("messageError", "Exception deleting penalty");
         }
-        Iterable<TacklePenalty> penalties = _tpr.findAll();
+        Iterable<TacklePenalty> penalties = tacklePenaltyRepository.findAll();
         model.addAttribute("penalties", penalties);
         model.addAttribute("penalty", new TacklePenalty());
         populateFilterDropdowns(model, session);
@@ -114,14 +104,16 @@ public class TacklePenaltyController {
 
     /**
      * Page to add new entity.
-     * @param model
-     * @return add
+     *
+     * @param model Model to add dropdown lists and empty penalty to
+     * @param session HttpSession to store the dropdown data
+     * @return view for add
      * @author Huang Shihheng
      * @since 20260925
      */
     @RequestMapping("/add")
     public String add(Model model, HttpSession session) {
-        List<String> referees = _tpr.findDistinctReferees();
+        List<String> referees = tacklePenaltyRepository.findDistinctReferees();
         model.addAttribute("referees", referees);
 
         TacklePenalty tacklePenalty = new TacklePenalty();
@@ -133,7 +125,7 @@ public class TacklePenaltyController {
         }
 
         // Get distinct team names for dropdown (sorted alphabetically)
-        List<String> teamNames = _tpr.findAllDistinctTeamNames();
+        List<String> teamNames = tacklePenaltyRepository.findAllDistinctTeamNames();
         teamNames.sort(String.CASE_INSENSITIVE_ORDER);
         model.addAttribute("teamNames", teamNames);
 
@@ -142,15 +134,16 @@ public class TacklePenaltyController {
 
     /**
      * Helper method to populate session with penalty types and age divisions.
+     *
      * @param session HttpSession to store the dropdown data
+     * @author Huang Shihheng
+     * @since 20260925
      */
     private void populateSessionDropdowns(HttpSession session) {
-        Iterable<CodeValue> codeValues = _cvr.findAll();
+        Iterable<CodeValue> codeValues = codeValueRepository.findAll();
         ArrayList<CodeValue> penaltyTypes = new ArrayList<>();
         ArrayList<CodeValue> ageDivisions = new ArrayList<>();
         for (CodeValue codeValue : codeValues) {
-            final int CODE_TYPE_ID_PENALTY_TYPES = 2;
-            final int CODE_TYPE_ID_AGE_DIVISIONS = 3;
             if (codeValue.getId().getCodeTypeId() == CODE_TYPE_ID_PENALTY_TYPES) {
                 penaltyTypes.add(codeValue);
             }
@@ -165,10 +158,12 @@ public class TacklePenaltyController {
     }
 
     /**
-     * Page to edit
+     * Page to edit.
      *
-     * @param id    ID
-     * @param model
+     * @param id ID
+     * @param model Model to add penalty and dropdown lists to
+     * @param session HttpSession to store the dropdown data
+     * @return view for add or list if penalty not found
      * @author Huang Shihheng
      * @since 20260925
      */
@@ -180,23 +175,22 @@ public class TacklePenaltyController {
             populateSessionDropdowns(session);
         }
 
-        Optional<TacklePenalty> tacklePenalty = _tpr.findById(id);
+        Optional<TacklePenalty> tacklePenalty = tacklePenaltyRepository.findById(id);
         if (tacklePenalty.isPresent()) {
             model.addAttribute("tacklePenalty", tacklePenalty.get());
             // Get distinct team names for dropdown (sorted alphabetically)
-            List<String> teamNames = _tpr.findAllDistinctTeamNames();
+            List<String> teamNames = tacklePenaltyRepository.findAllDistinctTeamNames();
             teamNames.sort(String.CASE_INSENSITIVE_ORDER);
             model.addAttribute("teamNames", teamNames);
 
-            List<String> referees = _tpr.findDistinctReferees();
+            List<String> referees = tacklePenaltyRepository.findDistinctReferees();
             model.addAttribute("referees", referees);
 
             return "tacklepenalty/add";
         }
 
-        //todo How can we best communicate this to the view.
         model.addAttribute("messageError", "Could not load the penalty");
-        Iterable<TacklePenalty> penalties = _tpr.findAll();
+        Iterable<TacklePenalty> penalties = tacklePenaltyRepository.findAll();
         model.addAttribute("penalties", penalties);
         model.addAttribute("penalty", new TacklePenalty());
         populateFilterDropdowns(model, session);
@@ -208,10 +202,10 @@ public class TacklePenaltyController {
     }
 
     /**
-     * Submit method that processes add and edit and any form submission
+     * Submit method that processes add and edit and any form submission.
      *
-     * @param model
-     * @param request
+     * @param model Model to add errors and dropdown lists to
+     * @param request HttpServletRequest to access the session
      * @param tacklePenalty what is being added or modified
      * @param bindingResult Result of validation
      * @return add with errors or tacklepenalty list
@@ -229,12 +223,10 @@ public class TacklePenaltyController {
         }
 
         if (!valid || bindingResult.hasErrors()) {
-            System.out.println("--------------------------------------------");
-            System.out.println("Validation error");
+            LOGGER.debug("Validation error");
             for (ObjectError error : bindingResult.getAllErrors()) {
-                System.out.println(error.getObjectName() + "-" + error.toString() + "-" + error.getDefaultMessage());
+                LOGGER.debug("{}-{}-{}", error.getObjectName(), error.toString(), error.getDefaultMessage());
             }
-            System.out.println("--------------------------------------------");
             tacklePenalty.setImpactScore(0.0);
             if (tacklePenalty.getHomeTeam() != null && tacklePenalty.getHomeTeam().equalsIgnoreCase(tacklePenalty.getAwayTeam())) {
                 tacklePenalty.setAwayTeam(null);
@@ -247,11 +239,11 @@ public class TacklePenaltyController {
             }
 
             // Get distinct team names for dropdown (sorted alphabetically)
-            List<String> teamNames = _tpr.findAllDistinctTeamNames();
+            List<String> teamNames = tacklePenaltyRepository.findAllDistinctTeamNames();
             teamNames.sort(String.CASE_INSENSITIVE_ORDER);
             model.addAttribute("teamNames", teamNames);
 
-            List<String> referees = _tpr.findDistinctReferees();
+            List<String> referees = tacklePenaltyRepository.findDistinctReferees();
             model.addAttribute("referees", referees);
 
             model.addAttribute("businessValidationErrors", validationErrors);
@@ -260,7 +252,7 @@ public class TacklePenaltyController {
 
         //Calculate the impact score before saving.
         TacklePenaltyBO.calculateImpactScore(tacklePenalty);
-        _tpr.save(tacklePenalty);
+        tacklePenaltyRepository.save(tacklePenalty);
         return "redirect:/tacklepenalty";
     }
 
@@ -269,8 +261,8 @@ public class TacklePenaltyController {
      * Four optional filters: Penalty Type, Team, Referee Name, Penalized Team.
      * Team means homeTeam OR awayTeam.
      *
-     * @param model
-     * @param session
+     * @param model Model to add penalties and selected filter values to
+     * @param session HttpSession to ensure dropdown data exists
      * @param penaltyType Penalty Type selected, blank means ignore
      * @param team Team selected, blank means ignore
      * @param referee Referee selected, blank means ignore
@@ -310,7 +302,7 @@ public class TacklePenaltyController {
         penalizedTeam = penalizedTeam.trim();
 
         //Success path: filter with all selected conditions (AND)
-        List<TacklePenalty> penalties = _tpr.findByFilter(penaltyType, team, referee, penalizedTeam);
+        List<TacklePenalty> penalties = tacklePenaltyRepository.findByFilter(penaltyType, team, referee, penalizedTeam);
 
         model.addAttribute("penalties", penalties);
         model.addAttribute("penalty", new TacklePenalty());
@@ -319,23 +311,23 @@ public class TacklePenaltyController {
         model.addAttribute("selectedTeam", team);
         model.addAttribute("selectedReferee", referee);
         model.addAttribute("selectedPenalizedTeam", penalizedTeam);
-        logger.debug("searched for penaltyType:" + penaltyType + ", team:" + team + ", referee:" + referee + ", penalizedTeam:" + penalizedTeam);
+        LOGGER.debug("searched for penaltyType:{}, team:{}, referee:{}, penalizedTeam:{}", penaltyType, team, referee, penalizedTeam);
         return "tacklepenalty/list";
     }
 
     /**
-     * Page to edit all records at once
+     * Page to edit all records at once.
      *
-     * @param model
+     * @param model Model to add the list edit form to
      * @return view for list edit
      * @author Huang Shihheng
      * @since 20260925
      */
     @RequestMapping("/list/edit")
-    public String showCreateForm(Model model) {
+    public String showListEditForm(Model model) {
         TacklePenaltyDto tacklePenaltyForm = new TacklePenaltyDto();
 
-        Iterable<TacklePenalty> penalties = _tpr.findAll();
+        Iterable<TacklePenalty> penalties = tacklePenaltyRepository.findAll();
         ArrayList<TacklePenalty> tempList = new ArrayList<>();
         for (TacklePenalty current : penalties) {
             tempList.add(current);
@@ -346,10 +338,11 @@ public class TacklePenaltyController {
     }
 
     /**
-     * Submit all the edited records
+     * Submit all the edited records.
      *
-     * @param form
-     * @param model
+     * @param form Form with all edited penalties
+     * @param bindingResult Result of validation
+     * @param model Model to add the refreshed form to
      * @return view for list edit
      * @author Huang Shihheng
      * @since 20260925
@@ -366,11 +359,11 @@ public class TacklePenaltyController {
         //Recalculate all impact scores before saving
         form.getPenalties().forEach(TacklePenaltyBO::calculateImpactScore);
 
-        _tpr.saveAll(form.getPenalties());
+        tacklePenaltyRepository.saveAll(form.getPenalties());
 
         TacklePenaltyDto tacklePenaltyForm = new TacklePenaltyDto();
 
-        Iterable<TacklePenalty> penalties = _tpr.findAll();
+        Iterable<TacklePenalty> penalties = tacklePenaltyRepository.findAll();
         ArrayList<TacklePenalty> tempList = new ArrayList<>();
         for (TacklePenalty current : penalties) {
             tempList.add(current);
@@ -398,21 +391,21 @@ public class TacklePenaltyController {
             populateSessionDropdowns(session);
         }
 
-        List<String> teamNames = _tpr.findAllDistinctTeamNames();
+        List<String> teamNames = tacklePenaltyRepository.findAllDistinctTeamNames();
         if (teamNames == null) {
             teamNames = new ArrayList<>();
         }
         teamNames.sort(String.CASE_INSENSITIVE_ORDER);
         model.addAttribute("teamNames", teamNames);
 
-        List<String> referees = _tpr.findDistinctReferees();
+        List<String> referees = tacklePenaltyRepository.findDistinctReferees();
         if (referees == null) {
             referees = new ArrayList<>();
         }
         referees.sort(String.CASE_INSENSITIVE_ORDER);
         model.addAttribute("referees", referees);
 
-        List<String> penalizedTeams = _tpr.findDistinctPenalizedTeams();
+        List<String> penalizedTeams = tacklePenaltyRepository.findDistinctPenalizedTeams();
         if (penalizedTeams == null) {
             penalizedTeams = new ArrayList<>();
         }
