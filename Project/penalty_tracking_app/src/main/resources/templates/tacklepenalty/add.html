@@ -28,6 +28,11 @@
 
     <form th:action="@{/tacklepenalty/submit}" th:object="${tacklePenalty}" method="post" class="wbb" style="display:inline-block;text-align:left!important; padding:0.5cm 8px 0 0.5cm !important;">
 
+        <!-- Business validation errors (not Spring validation) -->
+        <div th:if="${businessValidationErrors != null and !#lists.isEmpty(businessValidationErrors)}" style="margin:0 0 12px 0;">
+            <p class="cd" style="margin:0 0 4px 0; padding-left:158px;" th:each="businessError : ${businessValidationErrors}" th:text="${businessError}"></p>
+        </div>
+
         <!-- Hidden ID field -->
         <input type="hidden" name="id" th:value="${tacklePenalty.id}" />
 
