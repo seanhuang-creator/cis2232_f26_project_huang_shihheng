@@ -24,10 +24,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 /**
  * Controller to administer the TacklePenalty crud.
@@ -78,7 +76,11 @@ public class TacklePenaltyController {
         Iterable<TacklePenalty> penalties = _tpr.findAll();
         model.addAttribute("penalties", penalties);
         model.addAttribute("penalty", new TacklePenalty());
-        model.addAttribute("referees", getAllRefereeTeamNames());
+        populateFilterDropdowns(model, session);
+        model.addAttribute("selectedPenaltyType", "");
+        model.addAttribute("selectedTeam", "");
+        model.addAttribute("selectedReferee", "");
+        model.addAttribute("selectedPenalizedTeam", "");
         return "tacklepenalty/list";
     }
 
@@ -91,7 +93,7 @@ public class TacklePenaltyController {
      * @since 20260925
      */
     @RequestMapping("/delete/{id}")
-    public String delete(Model model, @PathVariable int id) {
+    public String delete(Model model, @PathVariable int id, HttpSession session) {
         try {
             _tpr.deleteById(id);
             model.addAttribute("messageSuccess", "Penalty deleted");
@@ -102,7 +104,11 @@ public class TacklePenaltyController {
         Iterable<TacklePenalty> penalties = _tpr.findAll();
         model.addAttribute("penalties", penalties);
         model.addAttribute("penalty", new TacklePenalty());
-        model.addAttribute("referees", getAllRefereeTeamNames());
+        populateFilterDropdowns(model, session);
+        model.addAttribute("selectedPenaltyType", "");
+        model.addAttribute("selectedTeam", "");
+        model.addAttribute("selectedReferee", "");
+        model.addAttribute("selectedPenalizedTeam", "");
         return "tacklepenalty/list";
     }
 
@@ -193,7 +199,11 @@ public class TacklePenaltyController {
         Iterable<TacklePenalty> penalties = _tpr.findAll();
         model.addAttribute("penalties", penalties);
         model.addAttribute("penalty", new TacklePenalty());
-        model.addAttribute("referees", getAllRefereeTeamNames());
+        populateFilterDropdowns(model, session);
+        model.addAttribute("selectedPenaltyType", "");
+        model.addAttribute("selectedTeam", "");
+        model.addAttribute("selectedReferee", "");
+        model.addAttribute("selectedPenalizedTeam", "");
         return "tacklepenalty/list";
     }
 
@@ -255,53 +265,61 @@ public class TacklePenaltyController {
     }
 
     /**
-     * Search for a team or referee name
+     * Combined Search / Filter for the list page.
+     * Four optional filters: Penalty Type, Team, Referee Name, Penalized Team.
+     * Team means homeTeam OR awayTeam.
      *
      * @param model
-     * @param penalty
+     * @param session
+     * @param penaltyType Penalty Type selected, blank means ignore
+     * @param team Team selected, blank means ignore
+     * @param referee Referee selected, blank means ignore
+     * @param penalizedTeam Penalized Team selected, blank means ignore
      * @return view for list
      * @author Huang Shihheng
-     * @since 20260925
+     * @since 20261204
      */
     @RequestMapping("/search")
-    public String search(Model model, @ModelAttribute("penalty") TacklePenalty penalty) {
+    public String search(Model model, HttpSession session,
+                         @RequestParam(value = "penaltyType", required = false) String penaltyType,
+                         @RequestParam(value = "team", required = false) String team,
+                         @RequestParam(value = "referee", required = false) String referee,
+                         @RequestParam(value = "penalizedTeam", required = false) String penalizedTeam) {
 
-        //**********************************************************************
-        //Use repository methods created to find any entities which contain
-        //the name entered on the list page.
-        //**********************************************************************
-        String name = penalty.getSearchName();
-        if (name == null) {
-            name = "";
-        }
-
-        List<TacklePenalty> penaltiesHome = _tpr.findByHomeTeamContaining(name);
-        List<TacklePenalty> penaltiesAway = _tpr.findByAwayTeamContaining(name);
-        List<TacklePenalty> penaltiesPenalized = _tpr.findByPenalizedTeamContaining(name);
-        List<TacklePenalty> penaltiesReferee = _tpr.findByRefereeContaining(name);
-
-        //put in set to eliminate duplicates
-        HashSet<TacklePenalty> penaltiesSet = new HashSet<>();
-        penaltiesSet.addAll(penaltiesHome);
-        penaltiesSet.addAll(penaltiesAway);
-        penaltiesSet.addAll(penaltiesPenalized);
-        penaltiesSet.addAll(penaltiesReferee);
-
-        model.addAttribute("penalties", penaltiesSet);
-        model.addAttribute("referees", getAllRefereeTeamNames());
-        logger.debug("searched for name:" + name);
-        return "tacklepenalty/list";
-    }
-
-    @RequestMapping("/searchByPenalty")
-    public String searchByPenalty(Model model, @RequestParam(value = "selectedPenalty", required = false) String selectedPenalty) {
-        if (selectedPenalty == null || selectedPenalty.isBlank()) {
+        //Failure case first: no filter selected, show full list
+        if (isBlank(penaltyType) && isBlank(team) && isBlank(referee) && isBlank(penalizedTeam)) {
             return "redirect:/tacklepenalty";
         }
-        List<TacklePenalty> penalties = _tpr.findByPenaltyContaining(selectedPenalty);
+
+        //Normalize null to empty string and trim
+        if (penaltyType == null) {
+            penaltyType = "";
+        }
+        if (team == null) {
+            team = "";
+        }
+        if (referee == null) {
+            referee = "";
+        }
+        if (penalizedTeam == null) {
+            penalizedTeam = "";
+        }
+        penaltyType = penaltyType.trim();
+        team = team.trim();
+        referee = referee.trim();
+        penalizedTeam = penalizedTeam.trim();
+
+        //Success path: filter with all selected conditions (AND)
+        List<TacklePenalty> penalties = _tpr.findByFilter(penaltyType, team, referee, penalizedTeam);
+
         model.addAttribute("penalties", penalties);
         model.addAttribute("penalty", new TacklePenalty());
-        model.addAttribute("referees", getAllRefereeTeamNames());
+        populateFilterDropdowns(model, session);
+        model.addAttribute("selectedPenaltyType", penaltyType);
+        model.addAttribute("selectedTeam", team);
+        model.addAttribute("selectedReferee", referee);
+        model.addAttribute("selectedPenalizedTeam", penalizedTeam);
+        logger.debug("searched for penaltyType:" + penaltyType + ", team:" + team + ", referee:" + referee + ", penalizedTeam:" + penalizedTeam);
         return "tacklepenalty/list";
     }
 
@@ -364,56 +382,56 @@ public class TacklePenaltyController {
     }
 
     /**
-     * Get combined list for the dropdown.
-     * First all referees sorted A-Z, then all teams sorted A-Z.
-     * Same logic as ReportController, but using JPA _tpr.
+     * Populate the three dropdown lists for the Search / Filter box.
+     * Penalty Type list stays in session from home().
+     * Team list is UNION of homeTeam, awayTeam, penalizedTeam.
+     * Referee list is DISTINCT referee.
+     * Penalized Team list is DISTINCT penalizedTeam.
+     *
+     * @param model Model to add dropdown lists to
+     * @param session HttpSession to ensure penaltyTypes exist
+     * @author Huang Shihheng
+     * @since 20261204
      */
-    private List<String> getAllRefereeTeamNames() {
-        List<String> refereesList = _tpr.findDistinctReferees();
-        List<String> teamNames = _tpr.findAllDistinctTeamNames();
-
-        if (refereesList == null) {
-            refereesList = new ArrayList<>();
+    private void populateFilterDropdowns(Model model, HttpSession session) {
+        if (session.getAttribute("penaltyTypes") == null || session.getAttribute("ageDivisions") == null) {
+            populateSessionDropdowns(session);
         }
+
+        List<String> teamNames = _tpr.findAllDistinctTeamNames();
         if (teamNames == null) {
             teamNames = new ArrayList<>();
         }
+        teamNames.sort(String.CASE_INSENSITIVE_ORDER);
+        model.addAttribute("teamNames", teamNames);
 
-        // Clean: drop null / blank, trim
-        List<String> cleanReferees = new ArrayList<>();
-        for (String s : refereesList) {
-            if (s != null && !s.trim().isEmpty()) {
-                cleanReferees.add(s.trim());
-            }
+        List<String> referees = _tpr.findDistinctReferees();
+        if (referees == null) {
+            referees = new ArrayList<>();
         }
-        List<String> cleanTeams = new ArrayList<>();
-        for (String s : teamNames) {
-            if (s != null && !s.trim().isEmpty()) {
-                cleanTeams.add(s.trim());
-            }
-        }
+        referees.sort(String.CASE_INSENSITIVE_ORDER);
+        model.addAttribute("referees", referees);
 
-        // Sort each group separately A-Z
-        cleanReferees.sort(String.CASE_INSENSITIVE_ORDER);
-        cleanTeams.sort(String.CASE_INSENSITIVE_ORDER);
+        List<String> penalizedTeams = _tpr.findDistinctPenalizedTeams();
+        if (penalizedTeams == null) {
+            penalizedTeams = new ArrayList<>();
+        }
+        penalizedTeams.sort(String.CASE_INSENSITIVE_ORDER);
+        model.addAttribute("penalizedTeams", penalizedTeams);
+    }
 
-        // Referees first, then teams. Dedupe case-insensitively so the same name is not shown twice.
-        List<String> result = new ArrayList<>();
-        Set<String> seenLower = new HashSet<>();
-        for (String s : cleanReferees) {
-            String key = s.toLowerCase();
-            if (!seenLower.contains(key)) {
-                seenLower.add(key);
-                result.add(s);
-            }
+    /**
+     * Check if a filter value is blank.
+     *
+     * @param value Value to check
+     * @return true if null or blank
+     * @author Huang Shihheng
+     * @since 20261204
+     */
+    private boolean isBlank(String value) {
+        if (value == null) {
+            return true;
         }
-        for (String s : cleanTeams) {
-            String key = s.toLowerCase();
-            if (!seenLower.contains(key)) {
-                seenLower.add(key);
-                result.add(s);
-            }
-        }
-        return result;
+        return value.isBlank();
     }
 }

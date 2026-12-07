@@ -11,57 +11,44 @@
     <h2 class="mb-3 text-center error" th:if="${not #strings.isEmpty(messageError)}" th:text="${messageError}" >Message from controller</h2>
     <h2 class="mb-3 text-center success" th:if="${not #strings.isEmpty(messageSuccess)}" th:text="${messageSuccess}" >Message success from controller</h2>
 
-    <!--    Adding for demo of using a CodeValue table for dynamic lists.-->
-    <form th:action="@{/tacklepenalty/searchByPenalty}" method="post" style="display:inline-block;">
-        <label for="penaltySelect">Choose a penalty type (for demo of CodeValue only):</label>
-        <select id="penaltySelect" name="selectedPenalty">
-            <option value="" disabled selected hidden>-- Select --</option>
-            <option th:each="codeValue : ${session.penaltyTypes}" th:value="${codeValue.englishDescription}" th:text="${codeValue.englishDescription}"></option>
-        </select>
-        <button type="submit">Create Filter</button>
-    </form>
-
-    <!--    Adding ability to search by team or referee name-->
-    <form th:object="${penalty}" th:action="@{/tacklepenalty/search}" method="post">
-        <label for="refereeSelect" th:text="#{label.search.name}">Team or Referee Name</label>
-        <input type="hidden" th:field="*{searchName}" id="searchNameHidden" />
-        <select id="refereeSelect" onchange="handleRefereeSelect()">
-            <option value="" disabled selected hidden>-- Select --</option>
-            <option value="__MANUAL__">(Add Manually)</option>
-            <option th:each="ref : ${referees}"
-                    th:value="${ref}"
-                    th:text="${ref}"
-                    th:if="${ref != null and ref != ''}"
-                    th:selected="${ref == penalty.searchName}"></option>
-        </select>
-        <input type="text" id="refereeManual" style="display:none; margin-top: 8px;" placeholder="Enter name manually" />
-        <button type="submit">Search</button>
-    </form>
-    <script>
-        function handleRefereeSelect() {
-            const select = document.getElementById('refereeSelect');
-            const manualInput = document.getElementById('refereeManual');
-            const hiddenField = document.getElementById('searchNameHidden');
-            if (select.value === '__MANUAL__') {
-                select.style.display = 'none';
-                manualInput.style.display = 'block';
-                manualInput.focus();
-                hiddenField.value = '';
-            } else {
-                select.style.display = 'block';
-                manualInput.style.display = 'none';
-                manualInput.value = '';
-                hiddenField.value = select.value;
-            }
-        }
-        document.addEventListener('DOMContentLoaded', function() {
-            const manualInput = document.getElementById('refereeManual');
-            const hiddenField = document.getElementById('searchNameHidden');
-            manualInput.addEventListener('input', function() {
-                hiddenField.value = this.value;
-            });
-        });
-    </script>
+    <!-- Search / Filter: 4 rows, one Search and one Clear -->
+    <div style="background:#1e1e1e; border:1px solid #3d3d3d; border-radius:12px; padding:20px; margin:0 auto 20px auto; width:fit-content; max-width:100%; box-sizing:border-box;">
+        <h4 style="margin:0 0 12px 0;">Search / Filter</h4>
+        <form th:action="@{/tacklepenalty/search}" method="post" style="margin:0;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                <label for="penaltyTypeSelect" style="width:150px; margin:0;">Penalty Type:</label>
+                <select id="penaltyTypeSelect" name="penaltyType" style="width:280px;">
+                    <option value="">-- Select --</option>
+                    <option th:each="codeValue : ${session.penaltyTypes}" th:value="${codeValue.englishDescription}" th:text="${codeValue.englishDescription}" th:selected="${codeValue.englishDescription == selectedPenaltyType}"></option>
+                </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                <label for="teamSelect" style="width:150px; margin:0;">Team:</label>
+                <select id="teamSelect" name="team" style="width:280px;">
+                    <option value="">-- Select --</option>
+                    <option th:each="teamName : ${teamNames}" th:value="${teamName}" th:text="${teamName}" th:selected="${teamName == selectedTeam}"></option>
+                </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                <label for="refereeSelect" style="width:150px; margin:0;">Referee Name:</label>
+                <select id="refereeSelect" name="referee" style="width:280px;">
+                    <option value="">-- Select --</option>
+                    <option th:each="ref : ${referees}" th:value="${ref}" th:text="${ref}" th:selected="${ref == selectedReferee}"></option>
+                </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                <label for="penalizedTeamSelect" style="width:150px; margin:0;">Penalized Team:</label>
+                <select id="penalizedTeamSelect" name="penalizedTeam" style="width:280px;">
+                    <option value="">-- Select --</option>
+                    <option th:each="penalizedTeam : ${penalizedTeams}" th:value="${penalizedTeam}" th:text="${penalizedTeam}" th:selected="${penalizedTeam == selectedPenalizedTeam}"></option>
+                </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:12px; padding-left:150px;">
+                <button type="submit" style="margin-top:0 !important; margin-bottom:0 !important;">Search</button>
+                <a th:href="@{/tacklepenalty}" class="btn" style="margin-top:0 !important; margin-bottom:0 !important; text-decoration:none;">Clear</a>
+            </div>
+        </form>
+    </div>
 
     <table id="theData" class="table table-striped table-hover align-middle" style="width: 100%;">
         <thead class="table-dark text-center">
