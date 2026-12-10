@@ -6,6 +6,10 @@ For each penalty, it will keep track of which teams played, which team was penal
 
 Officials will be able to see team discipline based on total impact score, and run reports by referee / team or by impact score range.
 
+## Demo Video
+
+[Sprint 5 Demo Video](PASTE_YOUR_VIDEO_LINK_HERE)
+
 ## Development Team
 
 BA / Business Client: Jake Henderson
@@ -72,67 +76,4 @@ A chart displays total impact score by penalized team. A time range filter is av
 
 ### Report 1: Referee / Team Report
 
-Select a name from the dropdown and get a list of all penalties for that referee or team.
-
-The dropdown lists referees A-Z first, then teams A-Z.
-
-Input: One referee name or team name from the dropdown.
-
-Search: Partial keyword matching with `LIKE %name%`. The search checks referee, homeTeam, awayTeam, and penalizedTeam.
-
-Processing: `TacklePenaltyBO.processSelectAllByRefereeTeamName()` -> `TacklePenaltyDAO` using JDBC (DriverManager, PreparedStatement, ResultSet). No JPA for this report.
-
-SQL: `SELECT * FROM TacklePenalty WHERE referee LIKE '%name%' OR homeTeam LIKE '%name%' OR awayTeam LIKE '%name%' OR penalizedTeam LIKE '%name%'`
-
-Display: Table with all matching penalty records + KPI (Total Count, Average Impact, Max Impact) + 6 Charts (Penalty Type Distribution, Avg Impact by Type, Quarter Distribution, Penalized Team Count, Date Trend, Age Division Analysis).
-
-File: Auto export to `c:\cis2232\PenaltyByReferee_<name>_<yyyyMMddHHmmss>.txt`. The folder is created with `mkdirs()` if it does not exist. One file per report run.
-
-### Report 2: Impact Score Range Report
-
-Enter a minimum and maximum impact score and get a list of all penalties within that range.
-
-Input: Minimum impact score and maximum impact score (e.g. 3.0 to 4.0).
-
-Search: `WHERE impactScore BETWEEN min AND max`.
-
-Processing: `TacklePenaltyDAO.selectAllByImpactScoreMinMax()` using JDBC. No JPA for this report.
-
-Display: Table with all penalties within the score range + KPI (Total Count, Average Impact, Max Impact) + Same 6 Charts as Report 1.
-
-File: Auto export to `c:\cis2232\PenaltyByScore_<min>-<max>_<yyyyMMddHHmmss>.txt`. The folder is created with `mkdirs()` if it does not exist. One file per report run.
-
-### File Format (Report 1 and Report 2)
-
-Each file contains all 11 fields for each record. Impact score is shown with 2 decimal places. There is a blank line between records.
-
-## How to Run
-
-### Prerequisites
-
-- Java 17 or higher
-- Maven 3.6+
-- MySQL
-
-### Steps
-
-1. Create the database and run the seed file to load penalty records.
-2. Check `application.properties` for the database URL, username, and password.
-3. Run the Spring Boot application.
-4. Open the home page, add / view penalties, and run Report 1 or Report 2.
-
-## Technologies Used
-
-| Technology | Purpose |
-| --- | --- |
-| Java | Programming language |
-| Spring Boot | Web application |
-| MySQL | Database |
-| JDBC / DAO | Data access for reports |
-| Chart.js | Charts for reports and home page |
-| Thymeleaf | Web pages |
-| JUnit | Unit testing |
-
----
-
-QC check by Sean Huang (Nov 25, 2026): SourceTree commit/push verified, working tree clean.
+Select a name from the dropdown and get a list of all penalties for
